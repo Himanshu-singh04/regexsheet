@@ -34,20 +34,6 @@ const canonicalURL = new URL(path === "/" ? "/" : path, Astro.site);
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Google Tag Manager -->
-    <script is:inline>
-      (function (w, d, s, l, i) {
-        w[l] = w[l] || [];
-        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-        var f = d.getElementsByTagName(s)[0],
-          j = d.createElement(s),
-          dl = l != "dataLayer" ? "&l=" + l : "";
-        j.async = true;
-        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
-        f.parentNode.insertBefore(j, f);
-      })(window, document, "script", "dataLayer", "GTM-MGHX46QJ");
-    </script>
-    <!-- End Google Tag Manager -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="canonical" href={canonicalURL} />
@@ -84,12 +70,13 @@ const canonicalURL = new URL(path === "/" ? "/" : path, Astro.site);
     <!-- JSON-LD Schema (TechArticle, Breadcrumbs, WebSite) -->
     <SeoSchema title={title} description={description} url={canonicalURL} />
 
-    <!-- Google Fonts: Inter + JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Self-hosted Font Preload (Inter 400) -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/inter-v20-latin-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
 
     <!-- Theme Initialization Script (prevents FOUC) -->
@@ -131,15 +118,22 @@ const canonicalURL = new URL(path === "/" ? "/" : path, Astro.site);
     </script>
   </head>
   <body>
-    <!-- Google Tag Manager (noscript) -->
-    <noscript
-      ><iframe
-        src="https://www.googletagmanager.com/ns.html?id=GTM-MGHX46QJ"
-        height="0"
-        width="0"
-        style="display:none;visibility:hidden"></iframe></noscript
-    >
-    <!-- End Google Tag Manager (noscript) -->
     <slot />
+    <script>
+      if (!(window as any).__downloadTrackingInitialized) {
+        (window as any).__downloadTrackingInitialized = true;
+        document.addEventListener("click", (e) => {
+          const link = (e.target as HTMLElement)?.closest(
+            "a[download]",
+          ) as HTMLAnchorElement | null;
+          if (!link) return;
+
+          (window as any).zaraz?.track("file_download", {
+            file_name: link.getAttribute("download") || "",
+            link_url: link.getAttribute("href") || "",
+          });
+        });
+      }
+    </script>
   </body>
 </html>
