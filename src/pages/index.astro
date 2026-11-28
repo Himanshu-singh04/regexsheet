@@ -42,18 +42,19 @@ import { universalRegex, navCards, allGuides } from "../data/regex";
         {navCards.map((card) => <NavCard card={card} />)}
       </div>
       <h3 class="guides-heading" id="all-guides-title">All guides</h3>
-      <div
+      <ul
         class="guides-grid"
-        role="list"
         aria-labelledby="all-guides-title"
       >
         {allGuides.map((guide) => (
-          <a href={guide.href} class="guide-chip" role="listitem" aria-label={guide.label}>
-            <span class="guide-chip-icon" aria-hidden="true">{guide.icon}</span>
-            <span class="guide-chip-title">{guide.title}</span>
-          </a>
+          <li class="guide-chip-item">
+            <a href={guide.href} class="guide-chip" aria-label={guide.label}>
+              <span class="guide-chip-icon" aria-hidden="true">{guide.icon}</span>
+              <span class="guide-chip-title">{guide.title}</span>
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
 
     <!-- FAQ Section for SEO / PAA -->
@@ -120,6 +121,13 @@ import { universalRegex, navCards, allGuides } from "../data/regex";
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: var(--space-sm);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .guide-chip-item {
+    min-width: 0;
   }
 
   .guide-chip {
