@@ -38,38 +38,62 @@ if (pathSegments.length > 0) {
   });
 }
 
-// Construct the JSON-LD graph including WebSite, TechArticle, and BreadcrumbList
+const nonArticlePaths = new Set([
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/tester",
+  "/404",
+]);
+const isArticlePage = !nonArticlePaths.has(path);
+
+const graphNodes: Record<string, unknown>[] = [
+  {
+    "@type": "WebSite",
+    "@id": siteUrl + "/#website",
+    url: siteUrl + "/",
+    name: "Regex Cheat Sheet",
+    description:
+      "A universal reference for regular expressions across all major engines.",
+  },
+  {
+    "@type": "BreadcrumbList",
+    "@id": url.toString() + "#breadcrumb",
+    itemListElement: breadcrumbItems,
+  },
+];
+
+if (isArticlePage) {
+  graphNodes.push({
+    "@type": "TechArticle",
+    "@id": url.toString() + "#article",
+    isPartOf: { "@id": siteUrl + "/#website" },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url.toString() },
+    headline: title,
+    description: description,
+    url: url.toString(),
+    image: siteUrl + "/og-image.jpg",
+    datePublished: "2026-08-27",
+    dateModified: new Date().toISOString().split("T")[0],
+    inLanguage: "en-US",
+    author: {
+      "@type": "Person",
+      name: "Pritam Dhara",
+      url: "https://github.com/pritam1813",
+    },
+    publisher: {
+      "@type": "Person",
+      name: "Pritam Dhara",
+      url: siteUrl + "/about",
+    },
+  });
+}
+
+// Construct the JSON-LD graph including WebSite, BreadcrumbList, and (for guides) TechArticle
 const schemaGraph = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": siteUrl + "/#website",
-      url: siteUrl + "/",
-      name: "Regex Cheat Sheet",
-      description:
-        "A universal reference for regular expressions across all major engines.",
-    },
-    {
-      "@type": "TechArticle",
-      "@id": url.toString() + "#article",
-      isPartOf: { "@id": siteUrl + "/#website" },
-      headline: title,
-      description: description,
-      url: url.toString(),
-      inLanguage: "en-US",
-      author: {
-        "@type": "Person",
-        name: "Pritam Dhara",
-        url: "https://github.com/pritam1813",
-      },
-    },
-    {
-      "@type": "BreadcrumbList",
-      "@id": url.toString() + "#breadcrumb",
-      itemListElement: breadcrumbItems,
-    },
-  ],
+  "@graph": graphNodes,
 };
 ---
 

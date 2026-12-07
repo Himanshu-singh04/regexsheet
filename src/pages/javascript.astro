@@ -6,21 +6,57 @@ import SectionNav from "../components/SectionNav.astro";
 import RegexTable from "../components/RegexTable.astro";
 import JavascriptRecipes from "../components/JavascriptRecipes.astro";
 import NavCard from "../components/NavCard.astro";
+import FaqSection, { type FaqItem } from "../components/FaqSection.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { javascriptRegexCategories, javascriptNavCards } from "../data/javascriptRegex";
 
 const navItems = [
   { id: "regex-methods", label: "RegExp Methods" },
+  { id: "method-comparison", label: "Compare Methods" },
   { id: "flags", label: "Flags" },
   { id: "js-syntax", label: "JavaScript Syntax" },
   { id: "recipes", label: "Code Recipes" },
+  { id: "faq", label: "FAQ" },
   { id: "explore-heading", label: "Other Guides" },
+];
+
+const jsFaqs: FaqItem[] = [
+  {
+    question: "What is the difference between regex.test() and string.match() in JavaScript?",
+    answer:
+      "<code>regex.test(str)</code> returns a fast boolean (<code>true</code> or <code>false</code>) indicating whether a match exists, while <code>str.match(regex)</code> returns an array of matched text (and capture groups when <code>/g</code> is omitted) or <code>null</code>.",
+  },
+  {
+    question: "Why does regex.test() alternate between true and false with the /g flag?",
+    answer:
+      "When a <code>RegExp</code> has the global (<code>g</code>) or sticky (<code>y</code>) flag, it becomes stateful and advances <code>regex.lastIndex</code> after every call. Omit <code>/g</code> for boolean checks with <code>test()</code>, or reset <code>regex.lastIndex = 0</code> before reusing it.",
+  },
+  {
+    question: "When should you use str.matchAll() instead of str.match()?",
+    answer:
+      "Use <code>str.matchAll(regex)</code> whenever you need <strong>both</strong> all matches in a string <strong>and</strong> their capture groups, named groups, or indices. Plain <code>str.match(/.../g)</code> drops all capture groups and only returns matched substrings.",
+  },
+  {
+    question: "How do you escape a dynamic string for new RegExp() in JavaScript?",
+    answer:
+      "Modern runtimes (ES2025+) provide <code>RegExp.escape(str)</code>. For older environments, escape regex metacharacters manually with <code>str.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&amp;\")</code> before passing the string to <code>new RegExp()</code>.",
+  },
+  {
+    question: "What is the difference between the /u and /v flags in JavaScript regex?",
+    answer:
+      "Both enable full Unicode support (including <code>\\p{...}</code> property escapes and surrogate pairs), but <code>/v</code> (<code>unicodeSets</code>, ES2024) adds set operations inside character classes such as intersection (<code>&amp;&amp;</code>), subtraction (<code>--</code>), and multi-code-point strings via <code>\\q{...}</code>.",
+  },
+  {
+    question: "How do you use named capture groups in JavaScript regex?",
+    answer:
+      "Define a named group with <code>(?&lt;year&gt;\\d{4})</code> and read it from <code>match.groups.year</code>. Inside <code>str.replace()</code>, reference named groups using <code>$&lt;year&gt;</code>.",
+  },
 ];
 ---
 
 <Layout
   title="JavaScript Regex Cheat Sheet — RegExp Reference"
-  description="A complete, fast JavaScript regex cheat sheet. Covers RegExp objects, String methods (match, replace, search), flags (g, i, m, s, u, v, y), named capture groups, and code recipes."
+  description="Fast JavaScript regex cheat sheet: RegExp & String methods (matchAll, replace), flags (g, i, m, s, u, v, y), named groups, and code recipes."
 >
   <SiteNav />
   <Hero
@@ -56,6 +92,76 @@ const navItems = [
 
     <!-- JavaScript Code Recipes -->
     <JavascriptRecipes />
+
+    <!-- JS Regex Method Comparison -->
+    <section
+      class="mb-12 scroll-mt-28"
+      id="method-comparison"
+      aria-labelledby="heading-method-comparison"
+    >
+      <h2
+        class="font-sans text-lg font-semibold tracking-tight text-ink mb-3 pb-2 border-b-2 border-accent"
+        id="heading-method-comparison"
+      >
+        test() vs exec() vs match() vs matchAll() vs replace()
+      </h2>
+      <p class="text-sm text-muted leading-relaxed mb-4">
+        JavaScript splits regex operations across <code>RegExp.prototype</code> and <code>String.prototype</code>. Use this table to pick the right method without hitting <code>lastIndex</code> or missing-group gotchas:
+      </p>
+      <div class="rounded-xl border border-border bg-surface shadow-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-120 border-collapse text-left text-sm">
+            <thead>
+              <tr class="bg-surface-raised border-b border-border">
+                <th scope="col" class="px-4 py-3 text-[0.7rem] font-bold uppercase tracking-wider text-muted">Method</th>
+                <th scope="col" class="px-4 py-3 text-[0.7rem] font-bold uppercase tracking-wider text-muted">Return Value</th>
+                <th scope="col" class="px-4 py-3 text-[0.7rem] font-bold uppercase tracking-wider text-muted">Capture Groups?</th>
+                <th scope="col" class="px-4 py-3 text-[0.7rem] font-bold uppercase tracking-wider text-muted">Best Used For</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border-soft">
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold text-accent whitespace-nowrap">regex.test(str)</td>
+                <td class="px-4 py-3 text-muted"><code>boolean</code></td>
+                <td class="px-4 py-3 text-muted">No</td>
+                <td class="px-4 py-3 text-muted">Fast yes/no validation (avoid <code>/g</code> flag)</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold text-accent whitespace-nowrap">regex.exec(str)</td>
+                <td class="px-4 py-3 text-muted">Match array or <code>null</code></td>
+                <td class="px-4 py-3 text-ink">Yes (numbered &amp; named)</td>
+                <td class="px-4 py-3 text-muted">Manual iteration with <code>/g</code> or sticky <code>/y</code> parsers</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold text-accent whitespace-nowrap">str.match(regex)</td>
+                <td class="px-4 py-3 text-muted">Array or <code>null</code></td>
+                <td class="px-4 py-3 text-muted">Only without <code>/g</code></td>
+                <td class="px-4 py-3 text-muted">Single match with groups, or flat list of all matches with <code>/g</code></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold text-accent whitespace-nowrap">str.matchAll(regex)</td>
+                <td class="px-4 py-3 text-muted">Iterator of match arrays</td>
+                <td class="px-4 py-3 text-ink">Yes (every match)</td>
+                <td class="px-4 py-3 text-muted">Extracting all matches with groups &amp; indices (requires <code>/g</code>)</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold text-accent whitespace-nowrap">str.replace(regex, fn)</td>
+                <td class="px-4 py-3 text-muted">New <code>string</code></td>
+                <td class="px-4 py-3 text-ink">Yes (<code>$1</code>, <code>$&lt;name&gt;</code>, callback)</td>
+                <td class="px-4 py-3 text-muted">Transforming text (use <code>/g</code> or <code>replaceAll()</code> for all)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- JavaScript Regex FAQ -->
+    <FaqSection
+      items={jsFaqs}
+      heading="JavaScript Regex FAQ"
+      subtext="Quick answers to the most common JavaScript RegExp questions."
+    />
 
     <!-- Nav cards to other guides -->
     <section

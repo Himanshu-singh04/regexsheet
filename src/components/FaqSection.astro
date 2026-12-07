@@ -1,10 +1,17 @@
 ---
-interface FaqItem {
+export interface FaqItem {
   question: string;
   answer: string;
 }
 
-const faqs: FaqItem[] = [
+interface Props {
+  items?: FaqItem[];
+  heading?: string;
+  subtext?: string;
+  id?: string;
+}
+
+const defaultFaqs: FaqItem[] = [
   {
     question: "What is a regex example?",
     answer: "A common regex example is <code>^[a-zA-Z0-9_]+$</code>, which matches a string containing one or more alphanumeric characters or underscores. This specific pattern is frequently used to validate usernames.",
@@ -38,19 +45,26 @@ const faqs: FaqItem[] = [
     answer: "You repeat patterns using quantifiers. Append <code>*</code> for zero-or-more times, <code>+</code> for one-or-more times, or <code>?</code> for zero-or-one time. For exact counts, use curly braces: <code>\\d{3}</code> matches exactly three digits, and <code>[A-Z]{2,4}</code> matches between two and four uppercase letters.",
   },
 ];
+
+const {
+  items = defaultFaqs,
+  heading = "Frequently Asked Questions",
+  subtext = "Quick answers to the most common regular expression queries.",
+  id = "faq",
+} = Astro.props;
 ---
 
-<section class="faq-section" aria-labelledby="faq-heading">
+<section class="faq-section" id={id} aria-labelledby="faq-heading">
   <div class="faq-header">
-    <h2 class="faq-heading" id="faq-heading">Frequently Asked Questions</h2>
+    <h2 class="faq-heading" id="faq-heading">{heading}</h2>
     <p class="faq-subtext">
-      Quick answers to the most common regular expression queries.
+      {subtext}
     </p>
   </div>
 
   <div class="faq-list">
     {
-      faqs.map((faq) => (
+      items.map((faq) => (
         <details class="faq-item group">
           <summary class="faq-question">
             <span class="question-text">{faq.question}</span>

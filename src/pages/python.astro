@@ -6,16 +6,52 @@ import SectionNav from "../components/SectionNav.astro";
 import RegexTable from "../components/RegexTable.astro";
 import PythonRecipes from "../components/PythonRecipes.astro";
 import NavCard from "../components/NavCard.astro";
+import FaqSection, { type FaqItem } from "../components/FaqSection.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { pythonRegexCategories, pythonNavCards } from "../data/pythonRegex";
 
 const navItems = [
   { id: "re-functions", label: "re Functions" },
+  { id: "match-vs-search", label: "match vs search" },
   { id: "match-object", label: "Match Object" },
   { id: "flags", label: "Flags" },
   { id: "python-syntax", label: "Syntax & Groups" },
   { id: "recipes", label: "Code Recipes" },
+  { id: "faq", label: "FAQ" },
   { id: "explore-heading", label: "Other Guides" },
+];
+
+const pythonFaqs: FaqItem[] = [
+  {
+    question: "What is the difference between re.match() and re.search() in Python?",
+    answer:
+      "<code>re.match()</code> checks for a match only at the beginning of the string, whereas <code>re.search()</code> scans the entire string and returns the first match anywhere. Use <code>re.fullmatch()</code> when the entire string must match the pattern.",
+  },
+  {
+    question: "Why should you use r\"...\" raw strings in Python regex?",
+    answer:
+      "Prefixing a pattern with <code>r</code> tells Python not to interpret backslashes as string escapes before passing them to the regex engine. Without it, <code>\"\\b\"</code> becomes an ASCII backspace instead of a word boundary, and <code>\"\\d\"</code> triggers a <code>SyntaxWarning</code> in Python 3.12+.",
+  },
+  {
+    question: "How do you extract all regex matches in Python?",
+    answer:
+      "Use <code>re.findall(r\"\\d+\", text)</code> to get a list of all matched strings, or <code>re.finditer(r\"\\d+\", text)</code> to iterate over <code>Match</code> objects when you also need match positions or named groups.",
+  },
+  {
+    question: "How do you make a regex case-insensitive in Python?",
+    answer:
+      "Pass the <code>re.IGNORECASE</code> (or <code>re.I</code>) flag as the third argument: <code>re.search(r\"python\", text, re.IGNORECASE)</code>. You can also embed <code>(?i)</code> at the start of the pattern.",
+  },
+  {
+    question: "How do you replace text with regex in Python?",
+    answer:
+      "Use <code>re.sub(pattern, replacement, text)</code>. You can reference captured groups with <code>\\1</code> or <code>\\g&lt;name&gt;</code>, or pass a function as the replacement to compute dynamic output for each match.",
+  },
+  {
+    question: "When should you use re.compile() in Python?",
+    answer:
+      "Use <code>re.compile()</code> when reusing the same pattern inside loops or hot paths to avoid repeated cache lookups and keep flags bundled with the pattern object, e.g. <code>EMAIL_RE = re.compile(r\"...\", re.IGNORECASE)</code>.",
+  },
 ];
 ---
 
@@ -60,6 +96,76 @@ const navItems = [
 
     <!-- Python Code Recipes -->
     <PythonRecipes />
+
+    <!-- re.match vs re.search vs re.fullmatch Comparison -->
+    <section
+      class="mb-12 scroll-mt-28"
+      id="match-vs-search"
+      aria-labelledby="heading-match-vs-search"
+    >
+      <h2
+        class="font-sans text-lg font-semibold tracking-tight text-ink mb-3 pb-2 border-b-2 border-accent"
+        id="heading-match-vs-search"
+      >
+        re.match() vs re.search() vs re.fullmatch() vs re.findall()
+      </h2>
+      <p class="text-sm text-muted leading-relaxed mb-4">
+        Choosing the right <code>re</code> function prevents the most common Python regex bugs. Compare where each function searches and what it returns:
+      </p>
+      <div class="rounded-xl border border-border bg-surface shadow-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-120 border-collapse text-left text-sm">
+            <thead>
+              <tr class="bg-surface-raised border-b border-border">
+                <th scope="col" class="px-4 py-3 text-[0.7rem] font-bold uppercase tracking-wider text-muted">Function</th>
+                <th scope="col" class="px-4 py-3 text-[0.7rem] font-bold uppercase tracking-wider text-muted">Where It Matches</th>
+                <th scope="col" class="px-4 py-3 text-[0.7rem] font-bold uppercase tracking-wider text-muted">Return Value</th>
+                <th scope="col" class="px-4 py-3 text-[0.7rem] font-bold uppercase tracking-wider text-muted">Best Used For</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border-soft">
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold text-accent whitespace-nowrap">re.search()</td>
+                <td class="px-4 py-3 text-ink">First match anywhere in string</td>
+                <td class="px-4 py-3 text-muted"><code>Match</code> or <code>None</code></td>
+                <td class="px-4 py-3 text-muted">Checking if a pattern exists or extracting the first match</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold text-accent whitespace-nowrap">re.match()</td>
+                <td class="px-4 py-3 text-ink">Start of string only (index 0)</td>
+                <td class="px-4 py-3 text-muted"><code>Match</code> or <code>None</code></td>
+                <td class="px-4 py-3 text-muted">Prefix checks and tokenizers / lexers</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold text-accent whitespace-nowrap">re.fullmatch()</td>
+                <td class="px-4 py-3 text-ink">Entire string from start to end</td>
+                <td class="px-4 py-3 text-muted"><code>Match</code> or <code>None</code></td>
+                <td class="px-4 py-3 text-muted">Input validation (emails, IDs, dates) without manual <code>^...$</code></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold text-accent whitespace-nowrap">re.findall()</td>
+                <td class="px-4 py-3 text-ink">All non-overlapping matches</td>
+                <td class="px-4 py-3 text-muted"><code>list[str]</code> (or tuples if grouped)</td>
+                <td class="px-4 py-3 text-muted">Quickly pulling every matching token into a list</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold text-accent whitespace-nowrap">re.finditer()</td>
+                <td class="px-4 py-3 text-ink">All non-overlapping matches (lazy)</td>
+                <td class="px-4 py-3 text-muted">Iterator of <code>Match</code> objects</td>
+                <td class="px-4 py-3 text-muted">Large files or when you need <code>.span()</code> / named groups</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Python Regex FAQ -->
+    <FaqSection
+      items={pythonFaqs}
+      heading="Python Regex FAQ"
+      subtext="Quick answers to the most common Python re module questions."
+    />
 
     <!-- Nav cards to other guides -->
     <section

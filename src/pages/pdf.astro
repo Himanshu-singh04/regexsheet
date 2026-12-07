@@ -37,12 +37,11 @@ const otherNavCards = [
     icon: "💛",
   },
 ];
-const totalPages = Math.ceil(pdfCheatSheets.length / 6);
 ---
 
 <Layout
   title="Regex Cheat Sheet PDF — Free Printable Downloads"
-  description="Download free, printable PDF cheat sheets for Regular Expressions. Clean single-page references for Universal Regex, Grep (CLI), Vim, Notepad++, Perl, SQL, C# (.NET), JavaScript, Python, Java, and R engines."
+  description="Download free, printable single-page regex cheat sheet PDFs for Python, JavaScript, Java, C#, SQL, R, Perl, Grep, Vim, and Notepad++."
 >
   <SiteNav />
   <Hero
@@ -93,13 +92,8 @@ const totalPages = Math.ceil(pdfCheatSheets.length / 6);
           </div>
           <div
             class="font-sans text-[13px] font-medium text-muted bg-surface-raised border border-border px-3.5 py-1 rounded-full whitespace-nowrap self-start sm:self-auto"
-            id="pagination-status"
-            aria-live="polite"
           >
-            Showing <span id="visible-range" class="font-bold text-ink"
-              >1 – 6</span
-            > of{" "}
-            <span class="font-bold text-ink">{pdfCheatSheets.length}</span> guides
+            <span class="font-bold text-ink">{pdfCheatSheets.length}</span> printable guides
           </div>
         </div>
       </div>
@@ -109,12 +103,10 @@ const totalPages = Math.ceil(pdfCheatSheets.length / 6);
         id="pdf-grid"
       >
         {
-          pdfCheatSheets.map((sheet, index) => (
+          pdfCheatSheets.map((sheet) => (
             <article
               class="pdf-card flex flex-col bg-surface border border-border rounded-md p-4 shadow-card hover:border-accent hover:shadow-card-hover hover:-translate-y-0.5 hover:bg-surface-raised transition-all duration-150"
               id={`pdf-card-${sheet.slug}`}
-              data-index={index}
-              style={index >= 6 ? "display: none;" : ""}
             >
               <div class="flex items-start justify-between gap-2 mb-2">
                 <div class="flex items-start gap-2.5 min-w-0">
@@ -223,77 +215,6 @@ const totalPages = Math.ceil(pdfCheatSheets.length / 6);
           ))
         }
       </div>
-
-      <!-- Pagination Navigation -->
-      <nav
-        class="flex items-center justify-center gap-2 mt-8 pt-6 border-t border-border flex-wrap"
-        id="pagination-nav"
-        aria-label="Cheat sheets pagination"
-      >
-        <button
-          type="button"
-          class="pagination-nav-btn inline-flex items-center gap-1.5 h-9.5 px-3.5 bg-surface text-ink border border-border rounded-sm font-sans text-[13px] font-semibold cursor-pointer shadow-card hover:not-disabled:bg-hover hover:not-disabled:text-accent-hover hover:not-disabled:border-accent hover:not-disabled:-translate-y-px hover:not-disabled:shadow-card-hover focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none disabled:text-muted transition-all duration-120"
-          id="pagination-prev"
-          aria-label="Go to previous page"
-          disabled
-        >
-          <svg
-            class="size-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-          <span>Previous</span>
-        </button>
-
-        <div
-          class="flex items-center gap-1.5"
-          id="pagination-pages"
-          role="group"
-          aria-label="Pagination pages"
-        >
-          {
-            Array.from({ length: totalPages }, (_, i) => (
-              <button
-                type="button"
-                class={`pagination-page-btn inline-flex items-center justify-center min-w-10 h-10 px-3.5 bg-surface text-ink border border-border rounded-sm font-sans text-sm font-semibold cursor-pointer shadow-card hover:not-[.active]:bg-hover hover:not-[.active]:text-accent hover:not-[.active]:border-accent hover:not-[.active]:-translate-y-px hover:not-[.active]:shadow-card-hover focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 transition-all duration-120 [&.active]:bg-accent [&.active]:text-on-accent [&.active]:border-accent [&.active]:shadow-card-hover ${i === 0 ? "active" : ""}`}
-                aria-label={`Go to page ${i + 1}`}
-                aria-current={i === 0 ? "page" : undefined}
-                data-page={i + 1}
-              >
-                {i + 1}
-              </button>
-            ))
-          }
-        </div>
-
-        <button
-          type="button"
-          class="pagination-nav-btn inline-flex items-center gap-1.5 h-9.5 px-3.5 bg-surface text-ink border border-border rounded-sm font-sans text-[13px] font-semibold cursor-pointer shadow-card hover:not-disabled:bg-hover hover:not-disabled:text-accent-hover hover:not-disabled:border-accent hover:not-disabled:-translate-y-px hover:not-disabled:shadow-card-hover focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none disabled:text-muted transition-all duration-120"
-          id="pagination-next"
-          aria-label="Go to next page"
-        >
-          <span>Next</span>
-          <svg
-            class="size-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </button>
-      </nav>
     </section>
 
     <!-- Explore Other Tools & Guides -->
@@ -322,121 +243,3 @@ const totalPages = Math.ceil(pdfCheatSheets.length / 6);
 
   <SiteFooter />
 </Layout>
-
-<script is:inline>
-  function initPdfPagination() {
-    const grid = document.getElementById("pdf-grid");
-    if (!grid) return;
-    const cards = Array.from(grid.querySelectorAll(".pdf-card"));
-    const totalCards = cards.length;
-    const pageSize = 6;
-    const totalPages = Math.ceil(totalCards / pageSize);
-    if (totalPages <= 1) return;
-
-    const prevBtn = document.getElementById("pagination-prev");
-    const nextBtn = document.getElementById("pagination-next");
-    const pagesContainer = document.getElementById("pagination-pages");
-    const visibleRange = document.getElementById("visible-range");
-
-    let currentPage = 1;
-    const urlParams = new URLSearchParams(window.location.search);
-    const initialPage = parseInt(urlParams.get("page") || "1", 10);
-    if (!isNaN(initialPage) && initialPage >= 1 && initialPage <= totalPages) {
-      currentPage = initialPage;
-    }
-
-    function updateButtonsState() {
-      if (!pagesContainer) return;
-      const pageBtns = pagesContainer.querySelectorAll(".pagination-page-btn");
-      pageBtns.forEach((btn) => {
-        const pageNum = parseInt(
-          btn.getAttribute("data-page") || btn.textContent || "1",
-          10,
-        );
-        const isActive = pageNum === currentPage;
-        btn.classList.toggle("active", isActive);
-        if (isActive) {
-          btn.setAttribute("aria-current", "page");
-        } else {
-          btn.removeAttribute("aria-current");
-        }
-      });
-    }
-
-    function setPage(page, shouldScroll = false) {
-      currentPage = page;
-      const startIdx = (currentPage - 1) * pageSize;
-      const endIdx = Math.min(startIdx + pageSize, totalCards);
-
-      cards.forEach((card, idx) => {
-        if (idx >= startIdx && idx < endIdx) {
-          card.style.display = "flex";
-        } else {
-          card.style.display = "none";
-        }
-      });
-
-      if (visibleRange) {
-        visibleRange.textContent = `${startIdx + 1} – ${endIdx}`;
-      }
-
-      if (prevBtn) {
-        prevBtn.disabled = currentPage === 1;
-      }
-      if (nextBtn) {
-        nextBtn.disabled = currentPage === totalPages;
-      }
-
-      updateButtonsState();
-
-      const url = new URL(window.location.href);
-      if (currentPage === 1) {
-        url.searchParams.delete("page");
-      } else {
-        url.searchParams.set("page", currentPage.toString());
-      }
-      window.history.replaceState({}, "", url.toString());
-
-      if (shouldScroll) {
-        const section = document.getElementById("available-sheets");
-        if (section) {
-          section.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }
-    }
-
-    if (pagesContainer) {
-      const pageBtns = pagesContainer.querySelectorAll(".pagination-page-btn");
-      pageBtns.forEach((btn) => {
-        btn.onclick = () => {
-          const pageNum = parseInt(
-            btn.getAttribute("data-page") || btn.textContent || "1",
-            10,
-          );
-          setPage(pageNum, true);
-        };
-      });
-    }
-
-    if (prevBtn) {
-      prevBtn.onclick = () => {
-        if (currentPage > 1) {
-          setPage(currentPage - 1, true);
-        }
-      };
-    }
-
-    if (nextBtn) {
-      nextBtn.onclick = () => {
-        if (currentPage < totalPages) {
-          setPage(currentPage + 1, true);
-        }
-      };
-    }
-
-    setPage(currentPage, false);
-  }
-
-  initPdfPagination();
-  document.addEventListener("astro:page-load", initPdfPagination);
-</script>

@@ -1,7 +1,8 @@
 User-agent: *
 Allow: /
 
-# 404 is served with a 404 status; no need to crawl it
+# 404 and client-side parameterized tester URLs should not be crawled
 Disallow: /404
+Disallow: /tester
 
 Sitemap: https://regexsheet.com/sitemap-index.xml

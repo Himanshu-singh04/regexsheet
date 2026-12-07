@@ -6,6 +6,7 @@ import SectionNav from "../components/SectionNav.astro";
 import RegexTable from "../components/RegexTable.astro";
 import JavaRecipes from "../components/JavaRecipes.astro";
 import NavCard from "../components/NavCard.astro";
+import FaqSection, { type FaqItem } from "../components/FaqSection.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { javaRegexCategories, javaNavCards } from "../data/javaRegex";
 
@@ -16,13 +17,47 @@ const navItems = [
   { id: "flags", label: "Flags" },
   { id: "java-syntax", label: "Java Syntax & POSIX" },
   { id: "recipes", label: "Code Recipes" },
+  { id: "faq", label: "FAQ" },
   { id: "explore-heading", label: "Other Guides" },
+];
+
+const javaFaqs: FaqItem[] = [
+  {
+    question: "Why do you need double backslashes in Java regex?",
+    answer:
+      "Java string literals consume the first backslash as a compiler escape sequence. Writing <code>\"\\\\d+\"</code> passes <code>\\d+</code> to <code>java.util.regex.Pattern</code>, and matching a literal backslash requires four backslashes: <code>\"\\\\\\\\\"</code>.",
+  },
+  {
+    question: "What is the difference between Matcher.matches() and Matcher.find() in Java?",
+    answer:
+      "<code>matcher.matches()</code> requires the entire input string to match the pattern, whereas <code>matcher.find()</code> searches for the next matching subsequence anywhere in the string and can be called in a <code>while (m.find())</code> loop.",
+  },
+  {
+    question: "How do you extract capturing groups in Java regex?",
+    answer:
+      "After calling <code>matcher.find()</code> or <code>matcher.matches()</code>, use <code>matcher.group(1)</code> for numbered groups or <code>matcher.group(\"name\")</code> for named groups defined with <code>(?&lt;name&gt;...)</code>.",
+  },
+  {
+    question: "How do you make a Java regex case-insensitive?",
+    answer:
+      "Pass <code>Pattern.CASE_INSENSITIVE</code> to <code>Pattern.compile(\"abc\", Pattern.CASE_INSENSITIVE)</code>, or prefix the pattern with the inline flag <code>(?i)</code>. Add <code>Pattern.UNICODE_CASE</code> for non-ASCII letters.",
+  },
+  {
+    question: "How do you escape special characters in Java regex?",
+    answer:
+      "Wrap dynamic or untrusted user input with <code>Pattern.quote(input)</code> so characters like <code>.</code>, <code>*</code>, or <code>$</code> are treated literally. For replacement strings containing <code>$</code> or <code>\\</code>, use <code>Matcher.quoteReplacement(str)</code>.",
+  },
+  {
+    question: "Is java.util.regex.Pattern thread-safe?",
+    answer:
+      "Yes — compiled <code>Pattern</code> instances are immutable and safe to store in <code>private static final</code> constants across threads. However, <code>Matcher</code> instances are stateful and must not be shared between threads.",
+  },
 ];
 ---
 
 <Layout
   title="Java Regex Cheat Sheet — java.util.regex Reference"
-  description="A comprehensive, fast Java regex cheat sheet. Covers java.util.regex.Pattern, Matcher methods, String regex utilities, Pattern flags, POSIX character classes, possessive quantifiers, named groups, and Java code snippets."
+  description="Fast Java regex cheat sheet for java.util.regex: Pattern, Matcher methods, String regex utilities, flags, POSIX classes, and Java code recipes."
 >
   <SiteNav />
   <Hero
@@ -64,6 +99,13 @@ const navItems = [
 
     <!-- Java Code Recipes -->
     <JavaRecipes />
+
+    <!-- Java Regex FAQ -->
+    <FaqSection
+      items={javaFaqs}
+      heading="Java Regex FAQ"
+      subtext="Quick answers to the most common java.util.regex questions."
+    />
 
     <!-- Nav cards to other guides -->
     <section

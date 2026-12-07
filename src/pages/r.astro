@@ -6,6 +6,7 @@ import SectionNav from "../components/SectionNav.astro";
 import RegexTable from "../components/RegexTable.astro";
 import RRecipes from "../components/RRecipes.astro";
 import NavCard from "../components/NavCard.astro";
+import FaqSection, { type FaqItem } from "../components/FaqSection.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { rRegexCategories, rNavCards } from "../data/rRegex";
 
@@ -15,13 +16,47 @@ const navItems = [
   { id: "flags-options", label: "Flags & Modifiers" },
   { id: "r-syntax", label: "Syntax & POSIX" },
   { id: "recipes", label: "Code Recipes" },
+  { id: "faq", label: "FAQ" },
   { id: "explore-heading", label: "Other Guides" },
+];
+
+const rFaqs: FaqItem[] = [
+  {
+    question: "What is the difference between grep() and grepl() in R?",
+    answer:
+      "<code>grep()</code> returns the integer indices of matching elements (or the matched values with <code>value = TRUE</code>), whereas <code>grepl()</code> returns a logical vector (<code>TRUE</code>/<code>FALSE</code>) of the same length as the input, making it ideal for filtering data frames.",
+  },
+  {
+    question: "What is the difference between sub() and gsub() in R?",
+    answer:
+      "<code>sub()</code> replaces only the first regex match in each element of a character vector, while <code>gsub()</code> (global substitute) replaces every match in every element.",
+  },
+  {
+    question: "When should you use perl = TRUE in R regex?",
+    answer:
+      "Pass <code>perl = TRUE</code> in Base R functions whenever you need lookarounds (<code>(?=...)</code>, <code>(?&lt;=...)</code>), lazy quantifiers, named capture groups, or PCRE performance. By default, Base R uses TRE extended regular expressions.",
+  },
+  {
+    question: "How do you avoid double backslashes in R regex?",
+    answer:
+      "In R 4.0+, use raw string literals like <code>r\"(\\d+-\\w+)\"</code> instead of <code>\"\\\\d+-\\\\w+\"</code>. If your pattern contains quotes or parentheses, add matching dashes: <code>r\"-(\\b\"word\"\\b)-\"</code>.",
+  },
+  {
+    question: "Should I use Base R or stringr for regex in R?",
+    answer:
+      "<code>stringr</code> (backed by ICU via <code>stringi</code>) offers consistent argument order (<code>string</code> first, pipe-friendly), built-in Unicode support, and cleaner extraction with <code>str_extract()</code> and <code>str_match()</code>. Base R is best when you want zero package dependencies.",
+  },
+  {
+    question: "How do you extract regex matches in R?",
+    answer:
+      "With <code>stringr</code>, call <code>str_extract(x, \"\\\\d+\")</code> for the first match or <code>str_extract_all()</code> for all matches. In Base R, pair <code>regexpr()</code> (or <code>gregexpr()</code>) with <code>regmatches(x, m)</code>.",
+  },
 ];
 ---
 
 <Layout
   title="R Regex Cheat Sheet — Base R & stringr Reference"
-  description="A complete, fast R regex cheat sheet. Covers Base R functions (grep, grepl, sub, gsub, regmatches), Tidyverse stringr functions (str_detect, str_extract, str_match), PCRE flags (perl = TRUE), POSIX character classes, and R 4.0+ raw string literals."
+  description="Fast R regex cheat sheet covering Base R (grep, grepl, gsub), Tidyverse stringr (str_detect, str_extract), perl = TRUE, POSIX, and raw strings."
 >
   <SiteNav />
   <Hero
@@ -58,6 +93,13 @@ const navItems = [
 
     <!-- R Code Recipes -->
     <RRecipes />
+
+    <!-- R Regex FAQ -->
+    <FaqSection
+      items={rFaqs}
+      heading="R Regex FAQ"
+      subtext="Quick answers to the most common Base R and stringr regex questions."
+    />
 
     <!-- Nav cards to other guides -->
     <section
